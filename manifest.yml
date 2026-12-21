@@ -1,0 +1,71 @@
+modules:
+  jira:issuePanel:
+    - key: blocker-graph-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: Blocker & Context Graph
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  # Uncomment rovo:agent, action, and fix-handler after enabling Rovo in admin.atlassian.com
+  # rovo:agent:
+  #   - key: blocker-advisor-agent
+  #     name: Blocker Advisor
+  #     description: Analyzes Teamwork Graph bottlenecks and proposes 3 executable Jira fixes.
+  #     prompt: >
+  #       You are an operational risk analyst. Given a Jira issue and its connected
+  #       Teamwork Graph nodes (linked issues, Confluence SOPs, and owning teams),
+  #       identify the exact bottleneck. Always return exactly 3 concrete fix options,
+  #       each with a short title, action type (reassign, comment, or escalate), and
+  #       a one-line rationale explaining why it resolves the risk.
+  #     actions:
+  #       - execute-jira-fix
+  #
+  # action:
+  #   - key: execute-jira-fix
+  #     name: Execute Jira Fix
+  #     function: fix-handler
+  #     actionVerb: UPDATE
+  #     description: |
+  #       Executes a chosen remediation (reassign, comment, or link task) on a Jira issue.
+  #     inputs:
+  #       issueKey:
+  #         title: Issue Key
+  #         type: string
+  #         required: true
+  #         description: The Jira issue key to update.
+  #       actionType:
+  #         title: Action Type
+  #         type: string
+  #         required: true
+  #         description: The type of fix to apply (comment, reassign, or escalate).
+  #       payload:
+  #         title: Fix Details
+  #         type: string
+  #         required: true
+  #         description: The comment text or target account ID for the fix.
+
+  function:
+    - key: resolver
+      handler: index.handler
+    # - key: fix-handler
+    #   handler: index.executeFix
+
+resources:
+  - key: main
+    path: static/hello-world/build
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.summary
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+
+app:
+  id: ari:cloud:ecosystem::app/f8ed7497-7322-4a02-9a81-a1e82d3f95da
+  runtime:
+    name: nodejs22.x
